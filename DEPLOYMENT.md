@@ -11,17 +11,14 @@ Install dependencies:
 pnpm install
 ```
 
-Prepare generated Nuxt/module state:
-
-```bash
-pnpm run dev:prepare
-```
-
 Start the playground:
 
 ```bash
 pnpm run dev
 ```
+
+To prepare generated types across all Nuxt workspaces before running the
+repository checks, use `pnpm run dev:prepare`.
 
 The playground starts with local OData V2 and V4 fixtures. Choose
 **Execute Fetch** on its home page to query products priced above EUR 1,000

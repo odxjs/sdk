@@ -14,7 +14,7 @@
   "scripts": {
     "build": "pnpm run build:packages",
     "deploy": "cf deploy mta_archives/odx-fullstack.mtar",
-    "dev": "nr dev:prepare && nuxi dev playground",
+    "dev": "pnpm --filter @odxjs/nuxt dev:prepare && nuxi dev playground",
     "dev:prepare": "pnpm --filter @odxjs/nuxt dev:prepare && nuxi prepare playground && nuxi prepare packages/explorer && nuxi prepare docs",
     "docs": "nuxi dev docs",
     "docs:api": "tsx scripts/extract-api-docs.ts",

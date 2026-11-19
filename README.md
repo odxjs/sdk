@@ -133,11 +133,11 @@ pins the pnpm version used by CI through `packageManager`.
 # Install dependencies
 pnpm install
 
-# Prepare for development (generates types and stubs)
-pnpm run dev:prepare
-
 # Start development server with playground
 pnpm run dev
+
+# Prepare all Nuxt workspaces for the repository gate
+pnpm run dev:prepare
 
 # Run the complete repository gate
 pnpm run verify
