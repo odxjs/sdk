@@ -4,9 +4,10 @@ import { EventEmitter } from 'node:events'
 import fs, { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import http from 'node:http'
 import https from 'node:https'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { dirname, join } from 'pathe'
+import { dirname, join, resolve } from 'pathe'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { downloadMetadata, generateODataTypes, generateRegistryDts, setupTypeGeneration } from '../src/generate'
 
@@ -218,7 +219,12 @@ describe('type Generation Logic', () => {
       respondWithMetadata(xml)
       const harness = createNuxtTypeGenerationHarness('Catalog', 'https://example.com/odata')
       await harness.runPrepareTypes()
-      expect(readFileSync(join(harness.buildDir, 'odx-types', 'index.d.ts'), 'utf8')).toContain('"Products": CatalogModels.Product')
+      const registryPath = join(harness.buildDir, 'odx-types', 'index.d.ts')
+      const declaration = readFileSync(registryPath, 'utf8')
+      expect(declaration).toContain('"Products": CatalogModels.Product')
+      const coreModule = /^declare module "([^"]+)" \{/mu.exec(declaration)?.[1]
+      expect(coreModule).toBeDefined()
+      expect(resolve(dirname(registryPath), coreModule!)).toBe(resolve(createRequire(import.meta.url).resolve('@odxjs/core')))
       expect(execFileSync).toHaveBeenCalledOnce()
     })
 

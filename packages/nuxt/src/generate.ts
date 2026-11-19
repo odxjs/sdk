@@ -13,7 +13,7 @@ import { mergeHeaders } from '@odxjs/core'
 import { extractEntitiesFromCsdlDocument } from '@odxjs/core/server'
 import { parseCsdl } from '@odxjs/metadata'
 import { consola } from 'consola'
-import { dirname, join, resolve } from 'pathe'
+import { dirname, isAbsolute, join, relative, resolve } from 'pathe'
 import { parseSafeHttpServiceUrl } from './service-url'
 
 const logger = consola.withTag('@odxjs/nuxt')
@@ -213,8 +213,10 @@ export async function downloadMetadata(svc: ODataServiceConfig, config: ODataPro
 export function generateRegistryDts(
   serviceEntities: Record<string, EntityMapping[]>,
   serviceModelFiles: Record<string, string>,
+  coreModule = '@odxjs/core',
 ): string {
-  const indexDtsLines = ['import type { ODataRuntimeService, ODataServiceRegistry } from "@odxjs/core"']
+  const coreSpecifier = JSON.stringify(coreModule)
+  const indexDtsLines = [`import type { ODataRuntimeService, ODataServiceRegistry } from ${coreSpecifier}`]
   const serviceModelAliases: Record<string, string> = {}
 
   for (const [svcName, modelFile] of Object.entries(serviceModelFiles)) {
@@ -223,7 +225,7 @@ export function generateRegistryDts(
     indexDtsLines.push(`import * as ${modelAlias} from "./${svcName}/${modelFile}"`)
   }
 
-  indexDtsLines.push('\ndeclare module "@odxjs/core" {')
+  indexDtsLines.push(`\ndeclare module ${coreSpecifier} {`)
   indexDtsLines.push('  interface ODataServiceRegistry {')
   for (const [svcName, entities] of Object.entries(serviceEntities)) {
     const entityNames = entities.map(e => e.name)
@@ -376,7 +378,11 @@ export function setupTypeGeneration(nuxt: Nuxt, config: ODataProxyConfig): void 
     }
 
     const indexDtsPath = join(outRoot, 'index.d.ts')
-    const indexDtsContent = generateRegistryDts(serviceEntities, serviceModelFiles)
+    // The app may only install @odxjs/nuxt. Resolve the same Core dependency as
+    // its composables so the generated augmentation also works without hoisting.
+    const corePath = relative(outRoot, createRequire(import.meta.url).resolve('@odxjs/core'))
+    const coreModule = corePath.startsWith('../') || isAbsolute(corePath) ? corePath : `./${corePath}`
+    const indexDtsContent = generateRegistryDts(serviceEntities, serviceModelFiles, coreModule)
 
     fs.writeFileSync(indexDtsPath, indexDtsContent)
     references.push({ path: indexDtsPath })
