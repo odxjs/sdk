@@ -23,6 +23,19 @@ Start the playground:
 pnpm run dev
 ```
 
+The playground starts with local OData V2 and V4 fixtures. Choose
+**Execute Fetch** on its home page to query products priced above EUR 1,000
+from `V2Service`. Choose **Create Product**, then use that product's edit and
+delete actions to see each change in the same filtered list.
+Set `ODX_PLAYGROUND_NORTHWIND=1` before starting the playground to also
+generate and browse the proxied and direct Northwind services.
+
+With Chromium installed, repeat the local read, create, edit and delete flow:
+
+```bash
+pnpm --filter @odxjs/nuxt test:playground-browser
+```
+
 Start the Docus documentation site:
 
 ```bash

@@ -56,6 +56,10 @@ reusable npm package.
 
 ## 🚀 Quick Start
 
+To try the SDK before publication, follow the [local Playground setup](./DEPLOYMENT.md#local-development).
+You can browse the local V2 and V4 services and inspect requests in Explorer.
+The registry installation below applies once the first SDK prerelease is published.
+
 1. Install the module:
 
 ```bash

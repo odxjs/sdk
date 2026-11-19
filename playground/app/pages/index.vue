@@ -16,38 +16,47 @@ const { data, pending, error, refresh, execute, status } = products.list({
   $select: ['ID', 'Name', 'Price', 'Currency'],
   $filter: 'Price gt 1000.00',
 }, { immediate: false })
+const mutationPending = ref(false)
+const mutationError = ref<string>()
+const ready = ref(false)
+const controlsDisabled = computed(() => !ready.value || mutationPending.value)
+onMounted(() => ready.value = true)
 
-/**
- * Creates a new dummy product and triggers a refresh of the list.
- */
-async function addItem(): Promise<void> {
-  await products.create({
+async function mutateProduct(action: () => Promise<unknown>): Promise<void> {
+  if (mutationPending.value)
+    return
+
+  mutationPending.value = true
+  mutationError.value = undefined
+  try {
+    await action()
+    await refresh()
+  }
+  catch (error) {
+    mutationError.value = error instanceof Error ? error.message : String(error)
+  }
+  finally {
+    mutationPending.value = false
+  }
+}
+
+function addItem(): Promise<void> {
+  return mutateProduct(() => products.create({
     Name: 'New Product',
-    Price: '99.99',
+    Price: '1099.99',
     Currency: 'EUR',
-  })
-  refresh()
+  }))
 }
 
-/**
- * Updates an existing product's name and price, then triggers a refresh.
- * @param {string} id The ID of the product to update.
- */
-async function updateItem(id: string): Promise<void> {
-  await products.update(id, {
+function updateItem(id: string): Promise<void> {
+  return mutateProduct(() => products.update(id, {
     Name: 'Updated Product (Edited)',
-    Price: '149.99',
-  })
-  refresh()
+    Price: '1149.99',
+  }))
 }
 
-/**
- * Removes a product and triggers a refresh of the list.
- * @param {string} id The ID of the product to remove.
- */
-async function deleteItem(id: string): Promise<void> {
-  await products.remove(id)
-  refresh()
+function deleteItem(id: string): Promise<void> {
+  return mutateProduct(() => products.remove(id))
 }
 </script>
 
@@ -59,7 +68,7 @@ async function deleteItem(id: string): Promise<void> {
           Nuxt ODX Playground
         </h1>
         <p class="text-neutral-500 mt-2 flex items-center gap-2">
-          Testing EntitySet abstraction: <UBadge color="neutral" variant="solid">
+          Products priced above EUR 1,000 in <UBadge color="neutral" variant="solid">
             V2Service/Products
           </UBadge>
         </p>
@@ -76,7 +85,7 @@ async function deleteItem(id: string): Promise<void> {
           </p>
         </div>
         <UButton
-          icon="i-heroicons-arrow-left-on-rectangle"
+          icon="i-lucide-log-out"
           color="error"
           variant="ghost"
           label="Logout"
@@ -86,10 +95,18 @@ async function deleteItem(id: string): Promise<void> {
     </header>
 
     <div class="flex items-center gap-3 mb-8">
-      <UButton icon="i-heroicons-play" color="primary" label="Execute Fetch" @click="execute" />
-      <UButton icon="i-heroicons-plus" color="neutral" variant="soft" label="Create Product" @click="addItem" />
-      <UButton icon="i-heroicons-arrow-path" color="neutral" variant="outline" label="Refresh" :disabled="status === 'idle'" @click="refresh" />
+      <UButton icon="i-lucide-play" color="primary" label="Execute Fetch" :disabled="controlsDisabled" @click="execute" />
+      <UButton icon="i-lucide-plus" color="neutral" variant="soft" label="Create Product" :disabled="controlsDisabled" @click="addItem" />
+      <UButton icon="i-lucide-refresh-cw" color="neutral" variant="outline" label="Refresh" :disabled="status === 'idle' || controlsDisabled" @click="refresh" />
     </div>
+
+    <UAlert
+      v-if="mutationError"
+      class="mb-6"
+      color="error"
+      title="Product change failed"
+      :description="mutationError"
+    />
 
     <div v-if="pending" class="space-y-4">
       <USkeleton class="h-12 w-full" />
@@ -98,7 +115,7 @@ async function deleteItem(id: string): Promise<void> {
 
     <UAlert
       v-else-if="error"
-      icon="i-heroicons-exclamation-triangle"
+      icon="i-lucide-triangle-alert"
       color="error"
       variant="subtle"
       title="Error loading data"
@@ -106,7 +123,7 @@ async function deleteItem(id: string): Promise<void> {
     />
 
     <div v-else-if="status === 'idle'" class="flex flex-col items-center justify-center py-20 border-2 border-dashed border-neutral-200 dark:border-neutral-800 rounded-2xl bg-neutral-50/50 dark:bg-neutral-900/50">
-      <UIcon name="i-heroicons-bolt" class="w-12 h-12 text-neutral-300 mb-4" />
+      <UIcon name="i-lucide-zap" class="w-12 h-12 text-neutral-300 mb-4" />
       <p class="text-neutral-500 font-medium">
         No data loaded yet
       </p>
@@ -144,8 +161,8 @@ async function deleteItem(id: string): Promise<void> {
                   </p>
                 </div>
                 <div v-if="product.ID" class="flex items-center gap-2">
-                  <UButton icon="i-heroicons-pencil" color="neutral" variant="ghost" size="xs" @click="updateItem(product.ID)" />
-                  <UButton icon="i-heroicons-trash" color="error" variant="ghost" size="xs" @click="deleteItem(product.ID)" />
+                  <UButton icon="i-lucide-pencil" :aria-label="`Edit ${product.Name}`" color="neutral" variant="ghost" size="xs" :disabled="mutationPending" @click="updateItem(product.ID)" />
+                  <UButton icon="i-lucide-trash" :aria-label="`Delete ${product.Name}`" color="error" variant="ghost" size="xs" :disabled="mutationPending" @click="deleteItem(product.ID)" />
                 </div>
               </div>
             </div>

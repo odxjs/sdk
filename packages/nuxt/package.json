@@ -63,6 +63,7 @@
     "test:explorer-consumer": "tsx test/verify-explorer-consumer.mts",
     "test:explorer-native": "tsx test/verify-explorer-native.mts",
     "test:explorer-startup": "tsx test/verify-explorer-startup.mts",
+    "test:playground-browser": "vitest run --config vitest.playground.config.ts",
     "verify": "vitest run && pnpm run playground:check",
     "build": "nuxt-module-build build",
     "typecheck": "tsc --noEmit -p tsconfig.json",

@@ -1,5 +1,6 @@
 {
   "name": "nuxt-sap-odata-playground",
+  "type": "module",
   "private": true,
   "devDependencies": {
     "@nuxt/ui": "^4.12.0",

@@ -1,4 +1,7 @@
+import process from 'node:process'
 import { defineNuxtConfig } from 'nuxt/config'
+
+const northwindUrl = 'https://services.odata.org/V2/Northwind/Northwind.svc'
 
 export default defineNuxtConfig({
   // Nuxt 4 compatibility
@@ -14,6 +17,8 @@ export default defineNuxtConfig({
   ],
 
   devtools: { enabled: true },
+
+  ui: { fonts: false },
 
   css: ['~/app.css'],
 
@@ -35,18 +40,22 @@ export default defineNuxtConfig({
           { type: 'allowOnlyMethods', value: ['GET'] },
         ],
       },
-      {
-        name: 'Northwind',
-        url: 'https://services.odata.org/V2/Northwind/Northwind.svc',
-        route: 'northwind',
-        icon: 'i-lucide-globe',
-      },
-      {
-        name: 'NorthwindDirect',
-        url: 'https://services.odata.org/V2/Northwind/Northwind.svc',
-        strategy: 'direct',
-        icon: 'i-lucide-zap',
-      },
+      ...(process.env.ODX_PLAYGROUND_NORTHWIND === '1'
+        ? [
+            {
+              name: 'Northwind',
+              url: northwindUrl,
+              route: 'northwind',
+              icon: 'i-lucide-globe',
+            },
+            {
+              name: 'NorthwindDirect',
+              url: northwindUrl,
+              strategy: 'direct' as const,
+              icon: 'i-lucide-zap',
+            },
+          ]
+        : []),
     ],
   },
 })

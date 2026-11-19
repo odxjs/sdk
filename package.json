@@ -28,7 +28,7 @@
     "release:check": "tsx scripts/release.ts",
     "bump": "tsx scripts/bump.ts",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit && pnpm --filter @odxjs/explorer typecheck && pnpm --filter docs typecheck",
+    "typecheck": "tsc --noEmit && pnpm --filter @odxjs/explorer typecheck && pnpm --filter docs typecheck && nuxi typecheck playground",
     "bench:proxy": "vitest run packages/proxy/test/performance.test.ts",
     "bench:proxy:compare": "tsx scripts/compare-proxy-benchmarks.ts",
     "test": "vitest run",
