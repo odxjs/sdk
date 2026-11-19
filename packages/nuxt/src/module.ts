@@ -1,5 +1,6 @@
 import type { ModuleOptions, ODataProxyConfig, ODataPublicConfig } from '@odxjs/core'
 import type { NitroConfig } from 'nitropack'
+import { createRequire } from 'node:module'
 import {
   addImportsDir,
   addServerHandler,
@@ -50,9 +51,13 @@ export default defineNuxtModule<ModuleOptions>({
 
     // 4. Integrate with Nitro
     nuxt.options.nitro.odata = odataConfig
-    nuxt.options.nitro.modules = nuxt.options.nitro.modules || []
-    if (!nuxt.options.nitro.modules.includes('@odxjs/proxy/nitro')) {
-      nuxt.options.nitro.modules.push('@odxjs/proxy/nitro')
+    const nitroModules = nuxt.options.nitro.modules ??= []
+    const proxyModuleId = '@odxjs/proxy/nitro'
+    if (!nitroModules.includes(proxyModuleId)) {
+      // Nitro resolves bare module IDs from the app, which only installs this module.
+      const proxyModulePath = createRequire(import.meta.url).resolve(proxyModuleId)
+      if (!nitroModules.includes(proxyModulePath))
+        nitroModules.push(proxyModulePath)
     }
 
     // 5. Setup Type Generation
