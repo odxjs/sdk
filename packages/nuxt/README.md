@@ -648,9 +648,8 @@ pnpm --filter @odxjs/nuxt build
 The build checks the Explorer source, workspace lockfile and coordinated
 package version before copying its emitted client. The client manifest records
 its build identity and exact file hashes. Missing or incompatible installed
-assets produce a bounded 503 diagnostic; they do not crash the host server or
-start a contributor process. Source-checkout contributor serving is separate
-and will adopt the DevTools v4 process lifecycle in the next migration slice.
+assets produce a bounded 503 diagnostic. In a source checkout, selecting the
+ODX dock starts the Explorer development client on demand through DevTools v4.
 
 After building the packages, run the outside-workspace installed-consumer
 proof separately from ordinary unit tests:
