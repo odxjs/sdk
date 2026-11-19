@@ -68,8 +68,7 @@ const EDMX_NAMESPACES = new Set([
 ])
 
 function resolveOData2TsCliPath(): string {
-  const projectRequire = createRequire(resolve(process.cwd(), 'package.json'))
-  return projectRequire.resolve('@odata2ts/odata2ts/lib/run-cli.js')
+  return createRequire(import.meta.url).resolve('@odata2ts/odata2ts/lib/run-cli.js')
 }
 
 /**
