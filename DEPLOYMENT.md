@@ -310,6 +310,12 @@ session cookies stay inside the proxy request and are never browser config.
 
 ## Metadata And Type Cache
 
+Set `odata.metadataFiles` to generate the SDK from versioned EDMX files in CI.
+Use the same service names as in the resolved OData configuration. This also
+works when the service has only a runtime SAP BTP destination. The file paths
+are used during Nuxt preparation and kept out of the Nitro runtime config.
+Explorer metadata refresh still uses the runtime service configuration.
+
 Remote EDMX metadata is cached in two places:
 
 - `.nuxt/odx/temp/<service>.edmx` for generated Nuxt runtime/build state.

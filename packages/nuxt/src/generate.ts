@@ -281,8 +281,19 @@ function assertValidServiceNameForTypeGeneration(serviceName: string): void {
 /**
  * Sets up the 'prepare:types' hook for automated type generation and augmentation of the service registry.
  */
-export function setupTypeGeneration(nuxt: Nuxt, config: ODataProxyConfig): void {
+export function setupTypeGeneration(
+  nuxt: Nuxt,
+  config: ODataProxyConfig,
+  metadataFiles: Record<string, string> = {},
+): void {
   nuxt.hook('prepare:types', async ({ references }) => {
+    for (const [name, file] of Object.entries(metadataFiles)) {
+      if (!config.services?.some(service => service.name === name))
+        throw new Error(`Unknown OData service "${name}" in odata.metadataFiles.`)
+      if (typeof file !== 'string' || !file.trim() || (!isAbsolute(file) && URL.canParse(file)))
+        throw new TypeError(`odata.metadataFiles["${name}"] must be a local EDMX file path.`)
+    }
+
     if (!config.services?.length)
       return
 
@@ -305,17 +316,19 @@ export function setupTypeGeneration(nuxt: Nuxt, config: ODataProxyConfig): void 
     const serviceModelFiles: Record<string, string> = {}
 
     for (const svc of config.services) {
-      if (!svc.url)
+      const metadataFile = Object.hasOwn(metadataFiles, svc.name) ? metadataFiles[svc.name] : undefined
+      const source = metadataFile ?? svc.url
+      if (!source)
         continue
 
       assertValidServiceNameForTypeGeneration(svc.name)
 
-      let inputPath = svc.url
+      let inputPath: string
       let parsedEntities: EntityMapping[] | undefined
 
-      // Handle remote metadata (HTTPS)
-      if (isAbsoluteHttpUrl(svc.url)) {
+      if (!metadataFile && isAbsoluteHttpUrl(source)) {
         const tempFile = join(tempDir, `${svc.name}.edmx`)
+        inputPath = tempFile
         // Persistent cache outside .nuxt — survives server restarts and .nuxt cleanups
         const persistentCacheDir = join(nuxt.options.rootDir, '.odx', 'cache')
         const persistentCacheFile = join(persistentCacheDir, `${svc.name}.edmx`)
@@ -339,7 +352,6 @@ export function setupTypeGeneration(nuxt: Nuxt, config: ODataProxyConfig): void 
               fs.copyFileSync(persistentCacheFile, tempFile)
             }
             logger.warn(`[@odxjs/nuxt] Could not download metadata for ${svc.name}, using cache: ${err.message}`)
-            inputPath = tempFile
           }
           else {
             throw new Error(
@@ -357,11 +369,10 @@ export function setupTypeGeneration(nuxt: Nuxt, config: ODataProxyConfig): void 
           if (!fs.existsSync(persistentCacheDir))
             fs.mkdirSync(persistentCacheDir, { recursive: true })
           fs.writeFileSync(persistentCacheFile, downloadedXml)
-          inputPath = tempFile
         }
       }
       else {
-        inputPath = resolve(nuxt.options.rootDir, svc.url)
+        inputPath = resolve(nuxt.options.rootDir, source)
       }
 
       // Extract entities for the virtual registry

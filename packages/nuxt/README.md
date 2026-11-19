@@ -721,7 +721,16 @@ and projects entity sets through the core CSDL adapter before invoking the SDK
 generator. Malformed metadata fails preparation with source-aware diagnostics
 instead of producing a silently incomplete registry.
 
-Remote metadata must also be available during preparation. If a download fails,
+For a repeatable build, set `odata.metadataFiles` to a map of resolved service
+names to local EDMX files. For example, use
+`metadataFiles: { catalog: 'metadata/catalog.edmx' }` alongside a service named
+`catalog` with a runtime URL or SAP BTP destination. Paths resolve from the Nuxt
+project root. Pinned files take precedence over URL downloads for SDK generation.
+If a file is missing or invalid, preparation fails. Runtime data requests and
+Explorer metadata refresh continue to use the configured service.
+
+When no file is configured, preparation for a service with a remote URL
+downloads its metadata. If a download fails,
 the module warns and reuses the service's temporary metadata cache, or its
 persistent `.odx/cache` copy when the temporary cache is absent. Cached metadata
 still passes through the same CSDL validation before SDK generation. Without

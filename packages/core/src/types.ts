@@ -1468,6 +1468,11 @@ export interface ModuleOptions {
    * @default []
    */
   services?: ODataServiceConfig[]
+  /**
+   * Local EDMX files for Nuxt SDK generation, keyed by resolved service name.
+   * Paths are relative to the Nuxt project root unless absolute.
+   */
+  metadataFiles?: Record<string, string>
   buildDir?: string
   rootDir?: string
   btpConfigService?: string

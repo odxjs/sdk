@@ -153,6 +153,7 @@ Stable options are defined in `packages/core/src/types.ts` as `ModuleOptions`.
 | `rejectUnauthorized` | TLS certificate validation for metadata/backend calls. | `true` |
 | `forwardAuthHeader` | Forward incoming Authorization header through ODX. | `true` |
 | `services` | Configured OData service definitions. | `[]` |
+| `metadataFiles` | Local EDMX paths for Nuxt SDK generation, keyed by resolved service name. | none |
 | `btpConfigService` | User-provided service name for BTP config overrides. | `odx-config` |
 | `security.sapXsuaa` | Load SAP XSUAA validation in a Node.js Nitro host. Keep disabled for portable edge targets. | `false` |
 | `telemetry.enabled` | Publish privacy-safe completed-request summaries through the host hook. | `false` |

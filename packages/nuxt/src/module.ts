@@ -56,7 +56,7 @@ export default defineNuxtModule<ModuleOptions>({
     }
 
     // 5. Setup Type Generation
-    setupTypeGeneration(nuxt, odataConfig)
+    setupTypeGeneration(nuxt, odataConfig, options.metadataFiles)
 
     // 6. Setup DevTools
     if (odataConfig.devtools?.enabled && nuxt.options.dev) {

@@ -9,6 +9,9 @@ export default defineNuxtConfig({
       devtools: {
         enabled: false,
       },
+      metadataFiles: {
+        DestinationCatalog: 'edmx/minimal.edmx',
+      },
       services: [
         {
           name: 'MinimalLocal',
@@ -19,6 +22,10 @@ export default defineNuxtConfig({
           name: 'Sales-Order',
           url: 'edmx/minimal.edmx',
           route: 'sales-order',
+        },
+        {
+          name: 'DestinationCatalog',
+          destination: 'SAP_CATALOG',
         },
       ],
     }],

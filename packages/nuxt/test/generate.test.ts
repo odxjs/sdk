@@ -38,7 +38,11 @@ function createMockRequest() {
   return request
 }
 
-function createNuxtTypeGenerationHarness(serviceName: string, metadataPath = minimalMetadataPath) {
+function createNuxtTypeGenerationHarness(
+  serviceName: string,
+  metadataPath: string | null = minimalMetadataPath,
+  metadataFiles?: Record<string, string>,
+) {
   const rootDir = createTempRoot()
   const buildDir = join(rootDir, '.nuxt')
   vi.mocked(execFileSync).mockImplementation((_command, args) => {
@@ -68,10 +72,10 @@ function createNuxtTypeGenerationHarness(serviceName: string, metadataPath = min
     services: [
       {
         name: serviceName,
-        url: metadataPath,
+        ...(metadataPath === null ? { destination: 'SAP_CATALOG' } : { url: metadataPath }),
       },
     ],
-  } as any)
+  } as any, metadataFiles)
 
   return {
     rootDir,
@@ -130,6 +134,39 @@ describe('type Generation Logic', () => {
   })
 
   describe('setupTypeGeneration', () => {
+    it.each([
+      ['a runtime URL', 'https://example.com/odata'],
+      ['a destination without a URL', null],
+    ] as const)('generates from a local file with %s', async (_runtime, runtimeUrl) => {
+      const harness = createNuxtTypeGenerationHarness('Catalog', runtimeUrl, { Catalog: 'catalog.edmx' })
+      writeFileSync(join(harness.rootDir, 'catalog.edmx'), readFileSync(minimalMetadataPath))
+
+      await expect(harness.runPrepareTypes()).resolves.toEqual([
+        { path: join(harness.buildDir, 'odx-types', 'index.d.ts') },
+      ])
+      expect(readFileSync(join(harness.buildDir, 'odx-types', 'index.d.ts'), 'utf8'))
+        .toContain('Catalog: ODataRuntimeService<"Products"')
+      expect(https.get).not.toHaveBeenCalled()
+      expect(http.get).not.toHaveBeenCalled()
+    })
+
+    it('fails preparation when the declared local file is missing without contacting the backend', async () => {
+      const harness = createNuxtTypeGenerationHarness('Catalog', 'https://example.com/odata', {
+        Catalog: 'missing.edmx',
+      })
+
+      await expect(harness.runPrepareTypes()).rejects.toMatchObject({ code: 'ENOENT', path: join(harness.rootDir, 'missing.edmx') })
+      expect(https.get).not.toHaveBeenCalled()
+    })
+
+    it('rejects metadata file entries for unknown services or URL values', async () => {
+      const unknown = createNuxtTypeGenerationHarness('Catalog', null, { catalog: 'catalog.edmx' })
+      const remote = createNuxtTypeGenerationHarness('Catalog', null, { Catalog: 'https://example.com/$metadata' })
+
+      await expect(unknown.runPrepareTypes()).rejects.toThrow('Unknown OData service "catalog" in odata.metadataFiles')
+      await expect(remote.runPrepareTypes()).rejects.toThrow('odata.metadataFiles["Catalog"] must be a local EDMX file path')
+    })
+
     function respondWithMetadata(xml: string) {
       vi.mocked(https.get).mockImplementation((_url, _options, callback) => {
         const response = new EventEmitter() as any
