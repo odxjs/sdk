@@ -30,10 +30,11 @@ The cross-repository contract is owned by the UI workspace. A clean temporary
 consumer installs packed artifacts from both repositories, parses CSDL through
 @odxjs/metadata, builds its Nuxt application, and exercises reads, updates,
 relative navigation, atomic changesets, and canonical draft operations through
-the ODX proxy. UI CI uses the public SDK main by default. To verify an SDK
-change before merging it, dispatch UI CI with the SDK branch or commit as
-sdk_ref. Public SDK CI verifies its own packages without requiring access to
-the private UI repository.
+the ODX proxy. UI CI uses the public SDK main by default. To verify coordinated
+changes before merging them, dispatch UI CI on the UI branch or tag and pass
+the SDK commit SHA as `sdk_ref`. The default manual scope runs the fast packed
+consumer check and reports both checked-out commits. Public SDK CI verifies its
+own packages without requiring access to the private UI repository.
 
 Nuxt Fiori still declares `@odxjs/nuxt` as a peer and retains a thin
 structural entity-set port so its framework-neutral packages do not depend on a
